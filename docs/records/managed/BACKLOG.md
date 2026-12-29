@@ -5,20 +5,6 @@
 
 <!-- COPILOT_RECORDS:BEGIN -->
 ```yaml
-- id: BL-249
-  区分: 人手検証
-  タスク内容: >-
-    本物のリリース署名情報を作業フォルダの外へ移す（BL-248 の後のオーナー作業）。
-    移行前の mobile-release.aab の指紋を keytool -printcert -jarfile で控え、scripts/register-signing-secrets.ps1 で登録し、
-    scripts/release-build.bat でビルドして指紋の一致を確かめる（version.properties が変わったら戻す）。
-    鍵ストアと 2 つのパスワードをパスワードマネージャーへ入れてから、local.properties の RELEASE_* の 4 行だけを削除する（sdk.dir は残す）。
-    削除した後にもう一度ビルドし、署名されて指紋が一致することを確かめる
-  優先度: P1
-  状態: 未着手
-  担当: オーナー
-  完了条件: >-
-    local.properties に RELEASE_* が無い状態で、scripts/release-build.bat が作る AAB の指紋が移行前と一致する
-  依存: []
 - id: BL-221
   区分: 品質ゲート
   タスク内容: >-
