@@ -98,7 +98,7 @@ Pull Request をいただいても、内容を確認せずにクローズする�
 | `PLAN.md` | 開発開始前の計画書。要件と判断の背景を残す資料 | 開発開始後は本文を更新しない（PLAN D-16）。markdownlint の対象外 |
 | `core/` / `mobile/` | アプリのソースコード | 構成は [README.md](README.md)「プロジェクト構成」 |
 | `config/detekt/` | detekt の設定 | sesami-wear から流用し、`@Preview` 関数を未使用の検出から除外 |
-| `scripts/version.properties` / `scripts/release-build.*` | バージョンの正本とリリースビルド | 使い方は [README.md](README.md)「リリースビルド」 |
+| `scripts/version.properties` / `scripts/release-build.*` / `scripts/register-signing-secrets.ps1` | バージョンの正本、リリースビルド、署名情報の登録 | 使い方は [README.md](README.md)「リリースビルド」 |
 | `site/` / `docs/store/` / `docs/design/` / `docs/` 直下の利用者・オーナー向け文書 / `baselineprofile/` | 紹介ページ・ストア掲載・デザイン・利用者向け文書・Baseline Profile のモジュール | 一覧は [README.md](README.md)「プロジェクト構成」「関連ドキュメント」（ここへは個別に足さない） |
 
 ## その他の開発プロセス
