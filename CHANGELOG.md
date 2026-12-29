@@ -992,3 +992,8 @@ BL-240 は起票と完了が同じコミットのため、BACKLOG には残し�
   （https://github.com/filderschoice/ikumemo/releases/tag/v0.1.0）。本文は `docs/RELEASE_NOTES.md` の 0.1.0 から写した
 - タグの位置は、Play へ上げた AAB のビルド元コミットが記録に無いため `main` の先端にした（`mobile/src/main` と `core` は `f0c8809` 以降変わっていない）
 - BL-247 を完了にして BACKLOG から削除し、BL-091 の記述を運用の参照に直した。コード変更なし
+
+## 2026-12-30（署名情報の移行の完了、BL-249）
+
+オーナーから、リリース署名情報の移行（BL-249 の手順すべて）を実施済みと回答を受け、BL-249 を完了として
+`docs/records/managed/BACKLOG.md` から削除しました（指紋の一致はオーナーの実施で、エージェントは未確認）。
