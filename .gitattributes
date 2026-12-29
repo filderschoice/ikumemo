@@ -1,0 +1,2 @@
+# cmd.exe misreads LF line endings, so keep the committed CRLF bytes of batch files as they are.
+*.bat -text

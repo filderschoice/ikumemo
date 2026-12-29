@@ -5,6 +5,38 @@
 
 <!-- COPILOT_RECORDS:BEGIN -->
 ```yaml
+- date: 2026-12-30 00:30
+  summary: リリース署名情報を作業フォルダの外の暗号化ファイルから渡せるようにした
+  details:
+    関連ID:
+      - BL-248
+    変更内容: >-
+      sesami-wear の 0bf8350 と同じ方式。scripts/register-signing-secrets.ps1 が 4 項目を SecureString で
+      %USERPROFILE%/.secrets/android/ikumemo.xml へ保存し、release-build.ps1 が Gradle の実行中だけ環境変数
+      ORG_GRADLE_PROJECT_RELEASE_* で渡す。mobile/build.gradle.kts は Gradle プロパティを優先し、local.properties も読む。
+      暗号化ファイルにも local.properties にも無いとき、release-build.ps1 は失敗する（以前は署名なしの AAB を作った）。
+      release-build.bat は ASCII と CRLF にし、.gitattributes の *.bat -text で保つ。.tmp/ を .gitignore に足した。
+      参照元と変えた点は、登録時のエスケープ判定（二重の円記号を除いてから調べる。参照元は区切りの次が r や t などだと
+      拒否した）。README・CONTRIBUTING.local.md・DESIGN を更新し、オーナーの移行作業を BL-249 に起票した
+    変更ファイル:
+      - scripts/register-signing-secrets.ps1
+      - scripts/release-build.ps1
+      - scripts/release-build.bat
+      - mobile/build.gradle.kts
+      - .gitattributes
+      - .gitignore
+      - README.md
+      - CONTRIBUTING.local.md
+      - docs/records/managed/DESIGN.md
+      - docs/records/managed/BACKLOG.md
+    検証コマンド: >-
+      .tmp/ の写しとダミーの鍵ストア・USERPROFILE で register-signing-secrets.ps1、release-build.ps1、release-build.bat、
+      keytool -printcert -jarfile。python scripts/quality-gates.py --quick
+    検証結果: >-
+      成功 - local.properties からの読み込みと、暗号化ファイルからの読み込み（Gradle プロパティが優先）の 2 回のビルドで、
+      AAB の指紋がダミーの鍵と一致した。どちらにも無いときは失敗した。ダミーのパスワードは写し（ビルド出力と .gradle）、
+      Gradle のデーモンログとビルドキャッシュから見つからなかった（設定キャッシュは無効）。軽い検証は成功。
+      Android Lint・全テスト・assembleDebug は流していない。本物の署名情報での確認は BL-249
 - date: 2026-11-16 23:35
   summary: 読み込んだ品目の正規化名を品名から作り直し、読み込んだメモの品名も「メモにあります」になるようにした
   details:

@@ -35,3 +35,6 @@ node_modules/
 # 起動コマンドラインや環境変数を含むため、誤コミットを構造的に防ぐ。
 hs_err_pid*.log
 replay_pid*.log
+
+# Claude temporary files
+.tmp/

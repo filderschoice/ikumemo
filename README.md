@@ -64,18 +64,26 @@ Google Play 版と同じ端末に並べて入れられます。
 
 ## リリースビルド
 
-Google Play へ提出する署名付きビルドを作るには、`local.properties`（`.gitignore` 対象、コミットしないこと）へ
-次のキーを追加します。
+Google Play へ提出する署名付きビルドの署名情報は、作業フォルダの外の
+`%USERPROFILE%\.secrets\android\ikumemo.xml` に暗号化して保存します。初回に一度だけ、PowerShell 7（`pwsh`）で登録します。
 
-```properties
-RELEASE_STORE_FILE=/absolute/path/to/upload-keystore.jks
-RELEASE_STORE_PASSWORD=<keystore のパスワード>
-RELEASE_KEY_ALIAS=<key alias の名前>
-RELEASE_KEY_PASSWORD=<key のパスワード>
+```powershell
+pwsh -NoProfile -File scripts/register-signing-secrets.ps1
 ```
 
+- `local.properties` に `RELEASE_STORE_FILE` / `RELEASE_STORE_PASSWORD` / `RELEASE_KEY_ALIAS` /
+  `RELEASE_KEY_PASSWORD` があれば取り込み、無い項目は入力を求めます（入力は画面に表示しません）。
+  `RELEASE_STORE_FILE` は鍵ストアの絶対パスにします。上書きは `-Force` を付けます。
+- 暗号化は Windows の DPAPI で、復号できるのは同じ PC の同じユーザーだけです（同じユーザーで動くプログラムは
+  復号できます）。PC の再セットアップに備え、鍵ストアと 2 つのパスワードの原本はパスワードマネージャーにも保管します。
+- 署名付きビルドを確認したら、`local.properties` の上記 4 項目を削除します（`sdk.dir` は残します。
+  登録スクリプトは `local.properties` を変えません）。
+- `scripts\release-build.bat` は、登録した値を Gradle の実行中だけ環境変数
+  `ORG_GRADLE_PROJECT_RELEASE_*` で渡します。どちらにも署名情報が無いときは失敗します。
+
 アップロード鍵は手元の PC だけに置き、リポジトリや GitHub へは渡しません（Play App Signing を使います）。
-キーが無い場合も `assembleDebug` 等の通常のビルドには影響しません（リリースビルドが署名なしになるだけです）。
+署名情報が無くても `assembleDebug` 等の通常のビルドには影響しません。`./gradlew :mobile:bundleRelease` を直接
+実行した場合は暗号化ファイルを読まないため、`local.properties` に値が無ければ署名なしになります。
 
 `versionCode` / `versionName` の管理を含めたリリースビルドは、次のバッチファイルで行います。
 現在のバージョンは `scripts/version.properties` に記録され、ビルドが成功したときだけ更新されます。
@@ -90,6 +98,11 @@ scripts\release-build.bat -VersionCode 10 -VersionName 1.0.0
 
 成果物は `mobile/build/outputs/bundle/release/mobile-release.aab` です。Play Console へ手動で
 アップロードします（内部テスト → クローズドテスト → 製品版）。Play への自動アップロードは行いません。
+署名した証明書は次のコマンドで確かめます（AAB は `apksigner` ではなく `keytool` を使います）。
+
+```powershell
+keytool -printcert -jarfile mobile/build/outputs/bundle/release/mobile-release.aab
+```
 
 ## プロジェクト構成
 

@@ -104,7 +104,7 @@
 | F-71 | 自動バックアップ。クラウドからは写真（`filesDir/photos/`）だけを外し、DB・設定・背景画像は残す。端末間転送（Android 12 以降）は全部を移す。Android 11 以前は区分を分けられないため写真を外すだけ | `res/xml/data_extraction_rules.xml`、`res/xml/backup_rules.xml` |
 | PLAN §4.1 | 手動 DI（`IkumemoApplication` が `AppContainer` を 1 つ持つ） | `AppContainer.kt`、`IkumemoApplication.kt` |
 | PLAN §4.5・§6 | バージョンの正本 `scripts/version.properties`、`-PappVersionCode` / `-PappVersionName` での注入、リリースビルドスクリプト | `scripts/version.properties`、`scripts/release-build.ps1` / `.bat`、`mobile/build.gradle.kts` |
-| PLAN §6 | リリース署名は手元の PC だけに置き、`local.properties` から読む。未設定なら署名なし | `mobile/build.gradle.kts` の `signingConfigs` |
+| PLAN §6 | リリース署名は手元の PC だけに置く。`RELEASE_STORE_FILE` など 4 項目は、作業フォルダの外の `%USERPROFILE%\.secrets\android\ikumemo.xml`（SecureString を `Export-Clixml`、DPAPI）に登録し、`release-build.ps1` が Gradle の実行中だけ `ORG_GRADLE_PROJECT_RELEASE_*` で渡す。`build.gradle.kts` は Gradle プロパティを優先し、移行が終わるまで `local.properties` も読む。スクリプトはどちらにも無ければ失敗する。Gradle を直接流して値が無いときは署名なし。`.bat` は ASCII と CRLF（`.gitattributes` の `*.bat -text`） | `scripts/register-signing-secrets.ps1`、`scripts/release-build.ps1`、`mobile/build.gradle.kts` の `signingConfigs` |
 
 ## 設計方針
 

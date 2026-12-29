@@ -22,7 +22,8 @@ val versionProperties =
         }
     }
 
-// リリース署名の情報は local.properties（.gitignore 対象）から読み込む（PLAN §6、sesami-wear と同じ）。
+// リリース署名の情報は Gradle プロパティ（scripts/release-build.ps1 が作業フォルダの外の暗号化ファイルから読み、
+// 環境変数で渡す）を優先し、移行が終わるまでは local.properties（.gitignore 対象）も読む（PLAN §6、sesami-wear と同じ）。
 // 未設定でも assembleDebug 等の通常ビルドには影響しない（release は署名なしのまま作られる）。
 val releaseKeystoreProperties =
     Properties().apply {
@@ -31,7 +32,10 @@ val releaseKeystoreProperties =
             FileInputStream(file).use { load(it) }
         }
     }
-val hasReleaseSigningConfig = releaseKeystoreProperties.containsKey("RELEASE_STORE_FILE")
+
+fun signingValue(name: String): String? = findProperty(name) as String? ?: releaseKeystoreProperties.getProperty(name)
+
+val hasReleaseSigningConfig = signingValue("RELEASE_STORE_FILE") != null
 
 android {
     namespace = "com.ikumemo.mobile"
@@ -56,10 +60,10 @@ android {
     signingConfigs {
         if (hasReleaseSigningConfig) {
             create("release") {
-                storeFile = rootProject.file(releaseKeystoreProperties.getProperty("RELEASE_STORE_FILE"))
-                storePassword = releaseKeystoreProperties.getProperty("RELEASE_STORE_PASSWORD")
-                keyAlias = releaseKeystoreProperties.getProperty("RELEASE_KEY_ALIAS")
-                keyPassword = releaseKeystoreProperties.getProperty("RELEASE_KEY_PASSWORD")
+                storeFile = rootProject.file(signingValue("RELEASE_STORE_FILE")!!)
+                storePassword = signingValue("RELEASE_STORE_PASSWORD")
+                keyAlias = signingValue("RELEASE_KEY_ALIAS")
+                keyPassword = signingValue("RELEASE_KEY_PASSWORD")
             }
         }
     }
